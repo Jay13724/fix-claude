@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תקן את קלוד</title>
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png">
+<meta name="theme-color" content="#1e3a5f">
+<style>
+body{margin:0;font-family:system-ui,Arial;background:#1e3a5f;color:#fff;display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:24px;box-sizing:border-box}
+img{width:110px;border-radius:24px;margin:10px 0 6px}
+h1{font-size:24px;margin:6px 0 22px}
+button{width:100%;max-width:360px;font-size:24px;padding:22px;margin:9px 0;border:0;border-radius:16px;background:#fff;color:#1e3a5f;font-weight:700}
+button:active{background:#cfe0f5}
+#msg{font-size:18px;margin-top:18px;text-align:center;line-height:1.5;min-height:60px}
+.s{font-size:14px;opacity:.8;margin-top:14px;text-align:center;line-height:1.6}
+</style></head><body>
+<img src="icon-192.png" alt="">
+<h1>תקן את קלוד</h1>
+<button onclick="fix('YESH-PC','הנייח')">נייח</button>
+<button onclick="fix('YESHAYAHU','הנייד')">נייד</button>
+<div id="msg"></div><div class="s" id="st"></div>
+<script>
+var U='https://script.google.com/macros/s/AKfycbwlGc-Qfboh3AtaltdqXVJaXqcoKTUZOLXhN1FiQasAxMEu7n9dHw4q3-Ha-xoJlyJymA/exec';
+var h=location.hash.match(/k=([^&]+)/);
+if(h){localStorage.setItem('k',h[1]);history.replaceState(null,'',location.pathname);}
+var K=localStorage.getItem('k');
+var msg=document.getElementById('msg'),st=document.getElementById('st');
+if(!K)msg.textContent='המכשיר הזה לא מורשה.';
+function get(q){return fetch(U+'?k='+encodeURIComponent(K)+q).then(function(r){return r.json()});}
+function fix(m,name){
+  if(!K)return;
+  msg.textContent='שולח...';
+  get('&m='+m).then(function(j){
+    msg.textContent=j.ok?('נשלח ל'+name+'. התיקון יתחיל תוך דקה, ומייל יגיע כשיסתיים.'):'הבקשה נדחתה.';
+    status();
+  }).catch(function(){msg.textContent='אין חיבור. נסה שוב.';});
+}
+function ago(t){if(!t)return 'לא ידוע';var d=Math.round((Date.now()-new Date(t))/60000);return d<1?'עכשיו':('לפני '+d+' דק\'');}
+function status(){
+  if(!K)return;
+  get('&json=1').then(function(j){
+    if(!j.ok)return;var s=j.status,n={'YESH-PC':'נייח','YESHAYAHU':'נייד'},o='';
+    for(var m in s){o+=n[m]+': '+(s[m].seen?'מחובר ('+ago(s[m].seen)+')':'לא מחובר')+(s[m].req?' · ממתין לתיקון':'')+'<br>';}
+    st.innerHTML=o;
+  }).catch(function(){});
+}
+status();setInterval(status,15000);
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
